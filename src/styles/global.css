@@ -1,4 +1,5 @@
 :root {
+  --nav-h: 66px;
   --paper: #f4efe6;
   --paper-2: #ebe4d8;
   --ink: #1b1612;
@@ -45,6 +46,59 @@ body::before {
 
 a {
   color: inherit;
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--wash) 82%, var(--accent));
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+html {
+  caret-color: var(--accent);
+  scrollbar-width: thin;
+  scrollbar-color: #bfb4a2 var(--paper);
+}
+
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--paper);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #bfb4a2;
+  border: 3px solid var(--paper);
+  border-radius: 99px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #a89c88;
+}
+
+/* One arrow, one stroke weight. */
+.arrow {
+  flex: none;
+  display: inline-block;
+}
+
+.arrow-left {
+  transform: scaleX(-1);
+}
+
+.role-meta,
+.orbit-outcome {
+  font-variant-numeric: tabular-nums;
 }
 
 button,
@@ -97,14 +151,15 @@ a {
 }
 
 .mark {
-  width: 28px;
-  height: 22px;
+  width: 30px;
+  height: 30px;
   display: grid;
   place-items: center;
-  background: linear-gradient(#f4c56a, #e25a22 55%, #7a1f12);
+  background: linear-gradient(#c2410c, #7a1f12);
   color: #fff8ee;
   font-family: var(--serif);
-  border-radius: 3px;
+  font-size: 15px;
+  border-radius: 5px;
   letter-spacing: 0;
 }
 
@@ -141,7 +196,6 @@ a {
   display: none;
 }
 
-.hero,
 .section,
 .footer,
 .case {
@@ -156,13 +210,50 @@ a {
 }
 
 .hero {
-  padding-top: 28px;
+  position: relative;
+}
+
+/* The scroll stage. Its height is the scroll budget the hero spends on
+   its own animation; the sticky child is what you actually look at.
+   The negative margin cancels the sticky nav's flow space, so the stage
+   is exactly one viewport tall from the very first frame. */
+.hero:not(.is-static) {
+  height: 320vh;
+  margin-top: calc(-1 * var(--nav-h));
+}
+
+.hero-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 2vh, 20px);
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: calc(var(--nav-h) + 16px) 28px 88px;
   text-align: center;
 }
 
-.portrait {
-  width: min(340px, 78vw);
-  margin: 12px auto 28px;
+.hero-copy h1 {
+  font-size: clamp(28px, min(4.3vw, 6vh), 58px);
+  margin-bottom: clamp(10px, 2vh, 18px);
+}
+
+.hero-copy .lede {
+  font-size: clamp(14px, min(1.35vw, 2.1vh), 17px);
+  margin-bottom: clamp(14px, 2.6vh, 24px);
+}
+
+.hero-portrait {
+  position: relative;
+  z-index: 1;
+  width: min(278px, 52vw, 27vh);
+  will-change: transform, opacity, filter;
 }
 
 .portrait-frame {
@@ -170,43 +261,110 @@ a {
   aspect-ratio: 1;
   border-radius: 50%;
   overflow: hidden;
-  background: #d7cec2;
+  background: var(--paper-2);
   box-shadow: var(--shadow);
 }
 
-.portrait-frame img {
-  position: absolute;
-  inset: 0;
+.pixel-canvas {
+  display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
   opacity: 0;
-  transition: opacity 0.55s ease;
+  transition: opacity 0.6s ease;
 }
 
-.portrait-frame img.show {
+.pixel-canvas.is-live {
   opacity: 1;
 }
 
-.portrait-dots {
+.hero-copy {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 760px;
+  will-change: transform, opacity, filter;
+}
+
+/* The second beat sits on top of the first and owns the whole stage,
+   because by the time it arrives nothing else is still visible. */
+.hero-copy.copy-b {
+  position: absolute;
+  inset: 0;
   display: flex;
+  flex-direction: column;
+  align-items: center;
   justify-content: center;
+  gap: 20px;
+  max-width: none;
+  padding: calc(var(--nav-h) + 16px) 28px 88px;
+  opacity: 0;
+}
+
+.copy-b h2 {
+  max-width: 24ch;
+  margin: 0 auto;
+}
+
+.copy-b-numbers {
+  max-width: 62ch;
+  margin: 0 auto;
+  font-size: clamp(16px, 1.5vw, 19px);
+  line-height: 1.6;
+  color: #4a433c;
+  text-wrap: pretty;
+}
+
+.copy-b-numbers strong {
+  font-family: var(--serif);
+  font-weight: 620;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-ink);
+  white-space: nowrap;
+}
+
+/* Role and location belong under the claim, not as a label above it. */
+.hero-meta {
+  margin: clamp(12px, 2.4vh, 22px) 0 0;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.hero-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  translate: -50% 0;
+  display: grid;
+  justify-items: center;
   gap: 8px;
-  margin-top: 16px;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 
-.portrait-dots button {
-  width: 18px;
-  height: 3px;
-  padding: 0;
-  border: 0;
-  border-radius: 99px;
-  background: #cfc6ba;
-  cursor: pointer;
+/* Three beats on arrival, then it holds. A hint that pulses forever is
+   noise, and it keeps the page from ever going idle. */
+.hero-hint i {
+  width: 1px;
+  height: 34px;
+  background: linear-gradient(var(--line), var(--accent));
+  animation: hint-drop 2.1s ease-in-out 3 both;
+  transform-origin: top;
 }
 
-.portrait-dots button.on {
-  background: var(--ink);
+@keyframes hint-drop {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+    opacity: 0.4;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
 }
 
 .eyebrow {
@@ -234,7 +392,8 @@ h1 em {
 }
 
 .lede {
-  max-width: 62ch;
+  max-width: 54ch;
+  text-wrap: pretty;
   margin: 0 auto 28px;
   font-size: 18px;
   color: #3c342c;
@@ -293,14 +452,25 @@ h2 {
   font-family: var(--serif);
   font-weight: 520;
   font-size: clamp(32px, 4vw, 48px);
+  line-height: 1.1;
   letter-spacing: -0.03em;
   margin: 0;
+  text-wrap: balance;
 }
 
 .section-head p,
 .muted {
   color: var(--muted);
   margin: 0;
+}
+
+.section-head p,
+.project-copy p,
+.principles p,
+.role-body p,
+.case p,
+.orbit-card p {
+  text-wrap: pretty;
 }
 
 .projects,
@@ -384,11 +554,11 @@ h2 {
   margin: 0;
 }
 
-.roles li {
+.roles > li {
   border-top: 1px solid var(--line);
 }
 
-.roles li:last-child {
+.roles > li:last-child {
   border-bottom: 1px solid var(--line);
 }
 
@@ -604,12 +774,245 @@ dd {
   font-weight: 500;
 }
 
+/* More space above a heading than below it: the outcome chip was
+   sitting flush against the first section title. */
 .case section {
-  margin-bottom: 28px;
+  margin: 38px 0 28px;
 }
 
 .case-idx {
   letter-spacing: 0.16em;
+}
+
+/* ---------------------------------------------------------------
+   Shipped work: the cards ride an ellipse, scroll turns the ring.
+   --------------------------------------------------------------- */
+.orbit {
+  height: calc(100vh + var(--orbit-scroll, 240vh));
+  padding-bottom: 0;
+}
+
+.orbit-sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(20px, 4vh, 48px);
+  padding-top: calc(var(--nav-h) + 16px);
+}
+
+.orbit-head {
+  border-top: 0;
+  padding-top: 0;
+  margin-bottom: 0;
+}
+
+.orbit-stage {
+  position: relative;
+  flex: 0 0 auto;
+  height: min(470px, 54vh);
+}
+
+.orbit-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(840px, 94%);
+  aspect-ratio: 840 / 300;
+  translate: -50% -50%;
+  border-radius: 50%;
+  border: 1px dashed color-mix(in srgb, var(--accent) 28%, transparent);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.orbit-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(336px, 74vw);
+  display: grid;
+  gap: 7px;
+  padding: 22px 24px 20px;
+  text-align: left;
+  background: color-mix(in srgb, var(--paper) 88%, #fff);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 18px 44px rgba(40, 24, 12, 0.1);
+  cursor: pointer;
+  transform-origin: 50% 50%;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* Where the ring sits at rest. JS takes over on the first frame; this is
+   what a visitor sees if the script never runs. */
+.orbit-card:nth-child(2) {
+  transform: translate(-50%, -50%) translate(0, 62px);
+}
+
+.orbit-card:nth-child(3) {
+  transform: translate(-50%, -50%) translate(-172px, -10px) scale(0.82);
+}
+
+.orbit-card:nth-child(4) {
+  transform: translate(-50%, -50%) translate(0, -72px) scale(0.72);
+}
+
+.orbit-card:nth-child(5) {
+  transform: translate(-50%, -50%) translate(172px, -10px) scale(0.82);
+}
+
+.orbit-card h3 {
+  font-family: var(--serif);
+  font-weight: 520;
+  font-size: 26px;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.orbit-card p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+  color: #4a433c;
+}
+
+.orbit-outcome {
+  font-family: var(--serif);
+  font-size: 20px;
+  letter-spacing: -0.01em;
+  color: var(--accent-ink);
+}
+
+.orbit-cta {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.orbit-card.is-front {
+  border-color: color-mix(in srgb, var(--accent) 38%, var(--line));
+  box-shadow: 0 26px 64px rgba(40, 24, 12, 0.16);
+}
+
+/* The card never moves on hover: JS owns its transform, and an element
+   that shifts under the pointer flickers at its own edge. */
+.orbit-card:hover {
+  border-color: color-mix(in srgb, var(--accent) 50%, var(--line));
+  box-shadow: 0 30px 70px rgba(40, 24, 12, 0.2);
+}
+
+.orbit-card.is-front .orbit-cta,
+.orbit-card:hover .orbit-cta {
+  opacity: 1;
+}
+
+.orbit-cta .arrow {
+  margin-left: 2px;
+  vertical-align: -2px;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.orbit-card:hover .orbit-cta .arrow {
+  transform: translateX(3px);
+}
+
+.orbit-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.orbit-rail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  padding: 0;
+}
+
+.orbit-rail button {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 15px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.25s ease, background 0.25s ease, border-color 0.25s ease;
+}
+
+.orbit-rail button em {
+  display: none;
+  font-style: normal;
+  letter-spacing: 0.06em;
+}
+
+.orbit-rail button.on {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+.orbit-rail button.on em {
+  display: inline;
+}
+
+/* ---------------------------------------------------------------
+   An image in the flow that resolves out of blocks as it passes.
+   --------------------------------------------------------------- */
+.practice-grid {
+  display: grid;
+  grid-template-columns: 1.55fr 0.85fr;
+  gap: 36px;
+  align-items: start;
+}
+
+.practice-grid .principles {
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+
+/* The incumbent card was sized for a narrow 3-up column. In one wide
+   column the copy is short, so the tall min-height left dead space. */
+.practice-grid .principles li {
+  min-height: 0;
+  padding: 20px 22px 22px;
+}
+
+.practice-grid .principles span {
+  margin-bottom: 10px;
+}
+
+.pixel-reveal {
+  margin: 0;
+}
+
+.pixel-reveal-frame {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--paper-2);
+  box-shadow: var(--shadow);
+}
+
+.pixel-reveal figcaption {
+  margin-top: 12px;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #5f574d;
 }
 
 @media (max-width: 800px) {
@@ -663,10 +1066,79 @@ dd {
   h1 {
     max-width: none;
   }
+
+  .hero:not(.is-static) {
+    height: 270vh;
+  }
+
+  .hero-stage,
+  .hero-copy.copy-b {
+    padding: calc(var(--nav-h) + 10px) 20px 76px;
+  }
+
+  .hero-stage {
+    gap: 14px;
+  }
+
+  .hero-portrait {
+    width: min(188px, 46vw, 21vh);
+  }
+
+  .hero-copy h1 {
+    font-size: clamp(24px, min(7.3vw, 4.6vh), 34px);
+    margin-bottom: clamp(10px, 1.8vh, 14px);
+  }
+
+  .hero-copy .lede {
+    font-size: clamp(13.5px, 1.9vh, 15px);
+    line-height: 1.5;
+    margin-bottom: clamp(14px, 2.4vh, 20px);
+  }
+
+  .hero-meta {
+    margin-top: 16px;
+    font-size: 12px;
+  }
+
+  .copy-b-numbers {
+    font-size: 15px;
+  }
+
+  .practice-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pixel-reveal-frame {
+    aspect-ratio: 3 / 2;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .hero.is-static .hero-stage {
+    position: static;
+    height: auto;
+    overflow: visible;
+    padding: 24px 28px 64px;
+  }
+
+  .hero.is-static .hero-copy.copy-b {
+    position: static;
+    inset: auto;
+    opacity: 1;
+    padding: 36px 0 0;
+  }
+
+  .hero-hint i {
+    animation: none;
+  }
+
+  .orbit-card,
+  .orbit-rail button,
+  .orbit-cta {
+    transition: none;
   }
 }

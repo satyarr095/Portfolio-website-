@@ -1,19 +1,45 @@
 import { useEffect, useState } from "react";
+import suit from "../assets/images/satya-suit.webp";
 import {
   certifications,
   education,
   principles,
   profile,
-  projects,
   roles,
 } from "../data/site.js";
 import { technologies } from "../data/tech.js";
-import Portrait from "./Portrait.jsx";
+import Hero from "./Hero.jsx";
+import OrbitProjects from "./OrbitProjects.jsx";
+import PixelReveal from "./PixelReveal.jsx";
 import TechIcon from "./TechIcon.jsx";
+
+const PRACTICE_FACE = [{ src: suit, alt: "Satya M", focal: [0.5, 0.24] }];
 
 export default function Home({ onOpen }) {
   const [openRole, setOpenRole] = useState(roles[0].id);
   const [menuOpen, setMenuOpen] = useState(false);
+
+  /* The nav is sticky, so it occupies flow space and pushes the hero's
+     stage down by its own height. Publish that height so the stage can
+     pull itself back up and still fill exactly one viewport. */
+  useEffect(() => {
+    const nav = document.querySelector(".nav");
+    if (!nav) return undefined;
+    const set = () =>
+      document.documentElement.style.setProperty(
+        "--nav-h",
+        `${Math.round(nav.getBoundingClientRect().height)}px`
+      );
+    set();
+    const ro = window.ResizeObserver ? new ResizeObserver(set) : null;
+    ro?.observe(nav);
+    window.addEventListener("resize", set);
+    if (document.fonts) document.fonts.ready.then(set).catch(() => {});
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener("resize", set);
+    };
+  }, []);
 
   useEffect(() => {
     document.body.style.overflow = menuOpen ? "hidden" : "";
@@ -69,55 +95,9 @@ export default function Home({ onOpen }) {
       )}
 
       <main id="top">
-        <section className="hero">
-          <Portrait />
-          <p className="eyebrow">
-            {profile.role}
-            <span> · </span>
-            {profile.location}
-          </p>
-          <h1>
-            I turn slow manual work into{" "}
-            <em>production AI that answers in seconds.</em>
-          </h1>
-          <p className="lede">
-            AI engineer with four years shipping LLM and RAG systems for
-            publishing and learning products. I have taken copy-edit cycles
-            from several minutes to under thirty seconds, and built generation
-            pipelines that stay inside a schema, a style guide, and a budget.
-          </p>
-          <div className="hero-actions">
-            <a className="btn" href="#work">
-              Shipped work
-            </a>
-            <a className="btn ghost" href={profile.resume} download="Satya_M_AI_Engineer_Resume.pdf">
-              Download CV
-            </a>
-          </div>
-        </section>
+        <Hero />
 
-        <section id="work" className="section">
-          <div className="section-head">
-            <h2>Shipped work</h2>
-            <p>Four products at HurixDigital. Each one replaced a queue of manual steps.</p>
-          </div>
-          <ol className="projects">
-            {projects.map((project) => (
-              <li key={project.id}>
-                <article className="project-row">
-                  <span className="idx">{project.index}</span>
-                  <div className="project-copy">
-                    <h3>{project.name}</h3>
-                    <p>{project.line}</p>
-                  </div>
-                  <button className="more" onClick={() => onOpen(project.id)}>
-                    More information
-                  </button>
-                </article>
-              </li>
-            ))}
-          </ol>
-        </section>
+        <OrbitProjects onOpen={onOpen} />
 
         <section id="practice" className="section">
           <div className="section-head">
@@ -127,15 +107,24 @@ export default function Home({ onOpen }) {
               around it: latency, validation, and a person who can still say no.
             </p>
           </div>
-          <ol className="principles">
-            {principles.map((item) => (
-              <li key={item.kicker}>
-                <span>{item.kicker}</span>
-                <h3>{item.title}</h3>
-                <p>{item.body}</p>
-              </li>
-            ))}
-          </ol>
+          <div className="practice-grid">
+            <ol className="principles">
+              {principles.map((item) => (
+                <li key={item.kicker}>
+                  <span>{item.kicker}</span>
+                  <h3>{item.title}</h3>
+                  <p>{item.body}</p>
+                </li>
+              ))}
+            </ol>
+            <PixelReveal
+              sources={PRACTICE_FACE}
+              className="practice-face"
+              strength={20}
+              label="Portrait of Satya M"
+              caption="Chennai, India"
+            />
+          </div>
         </section>
 
         <section className="section" aria-labelledby="experience-heading">

@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import Arrow from "./Arrow.jsx";
 
 export default function CaseStudy({ project, onBack }) {
   useEffect(() => {
@@ -9,7 +10,7 @@ export default function CaseStudy({ project, onBack }) {
     <>
       <header className="nav">
         <button className="back" onClick={onBack}>
-          ← All work
+          <Arrow dir="left" /> All work
         </button>
         <span className="idx case-idx">{project.index}</span>
       </header>
