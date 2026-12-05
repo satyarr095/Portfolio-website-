@@ -10,8 +10,8 @@ import ResumeButton from "./ResumeButton.jsx";
 /* Suit first, then the candid shot. Focal points keep the face centred in
    a square crop — the two files are framed differently. */
 const FACES = [
-  { src: suit, alt: "Satya M in a suit", focal: [0.5, 0.26] },
-  { src: natural, alt: "Satya M, candid portrait", focal: [0.58, 0.12] },
+  { src: suit, alt: "Satya Mothukuri in a suit", focal: [0.5, 0.26] },
+  { src: natural, alt: "Satya Mothukuri, candid portrait", focal: [0.58, 0.12] },
 ];
 
 /**
@@ -136,7 +136,7 @@ export default function Hero() {
               ref={canvasRef}
               sources={FACES}
               cellMax={30}
-              label="Portrait of Satya M, resolving out of pixels"
+              label="Portrait of Satya Mothukuri, resolving out of pixels"
             />
           </div>
         </div>

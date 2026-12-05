@@ -21,8 +21,9 @@ import Role from "./Role.jsx";
 import { GrainScene } from "./scenes/index.jsx";
 import TechIcon from "./TechIcon.jsx";
 import ThemeToggle from "./ThemeToggle.jsx";
+import Wordmark from "./Wordmark.jsx";
 
-const PRACTICE_FACE = [{ src: suit, alt: "Satya M", focal: [0.5, 0.24] }];
+const PRACTICE_FACE = [{ src: suit, alt: "Satya Mothukuri", focal: [0.5, 0.24] }];
 
 export default function Home({ onOpen }) {
   const rootRef = useRef(null);
@@ -101,12 +102,7 @@ export default function Home({ onOpen }) {
   return (
     <div ref={rootRef}>
       <header className="nav">
-        <a className="wordmark" href="#top">
-          <span className="mark" aria-hidden="true">
-            S
-          </span>
-          Satya M
-        </a>
+        <Wordmark />
         <nav className="nav-links" aria-label="Primary">
           <a href="#work">Work</a>
           <a href="#practice">Practice</a>
@@ -145,7 +141,7 @@ export default function Home({ onOpen }) {
                 sources={PRACTICE_FACE}
                 className="practice-face"
                 strength={20}
-                label="Portrait of Satya M"
+                label="Portrait of Satya Mothukuri"
                 caption="Chennai, India"
               />
             </PracticePortrait>
@@ -210,15 +206,15 @@ export default function Home({ onOpen }) {
             ))}
           </ul>
           <p className="stack-note">
-            The stack is the medium. I still have to understand the workflow,
-            put a contract around the model, and watch it in production.
+            The stack is the medium. I understand the workflow, put a contract
+            around the model, and watch it in production.
           </p>
         </section>
       </main>
 
       <footer id="contact" className="footer rise">
         <div>
-          <p className="wordmark footer-name">Satya M</p>
+          <p className="wordmark footer-name">Satya Mothukuri</p>
           <p className="muted">
             {profile.role}
             <br />
@@ -264,7 +260,7 @@ export default function Home({ onOpen }) {
             </li>
           </ul>
         </div>
-        <p className="copy">© {new Date().getFullYear()} Satya M</p>
+        <p className="copy">© {new Date().getFullYear()} Satya Mothukuri</p>
       </footer>
     </div>
   );

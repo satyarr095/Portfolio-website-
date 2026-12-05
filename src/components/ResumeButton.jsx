@@ -22,7 +22,7 @@ export default function ResumeButton({ ghost = false, label = "Resume PDF" }) {
     <motion.a
       className={`btn resume-btn${ghost ? " ghost" : ""}`}
       href={profile.resume}
-      download="Satya_M_AI_Engineer_Resume.pdf"
+      download="Satya_Mothukuri_AI_Engineer_Resume.pdf"
       whileTap={reduce ? undefined : { scaleX: 1.06, scaleY: 0.88 }}
       transition={{ type: "spring", stiffness: 620, damping: 18, mass: 0.6 }}
       onClick={async (event) => {

@@ -23,15 +23,10 @@
   --scrollbar: #bfb4a2;
   --scrollbar-hover: #a89c88;
   --orbit: color-mix(in srgb, var(--paper) 88%, white);
-  /* The credential plate is the page inverted: a minted object laid on
-     the paper. It keeps its own ramp in both themes so it never dissolves
-     into the background it sits on. */
-  --plate: #17120f;
-  --plate-2: #2b211a;
-  --plate-line: #3d2e24;
-  --plate-ink: #f5ece1;
-  --plate-ink-soft: #bcab98;
-  --plate-glow: #e8884a;
+  /* The wordmark's own colour: a pink that has no other job on the page,
+     so a flash of it always reads as the name firing. */
+  --spark: #ff2d87;
+  --spark-lit: #ff6fb0;
   color-scheme: light;
 }
 
@@ -56,13 +51,8 @@ html[data-theme="dark"] {
   --scrollbar: #4a4038;
   --scrollbar-hover: #6b5e52;
   --orbit: color-mix(in srgb, var(--paper-2) 92%, white);
-  /* On a near-black page the plate has to come up, not down. */
-  --plate: #30261e;
-  --plate-2: #453629;
-  --plate-line: #614c3b;
-  --plate-ink: #f7efe5;
-  --plate-ink-soft: #c5b4a2;
-  --plate-glow: #f0a36a;
+  --spark: #ff5ca8;
+  --spark-lit: #ffa3d0;
   color-scheme: dark;
 }
 
@@ -200,28 +190,278 @@ a {
   --nav-max: 820px;
 }
 
+/* The wordmark is the one thing in the bar meant to be looked at rather
+   than read past: a serif given name, a hairline, and the family name set
+   small and wide. It is also wired to the scroll — see Wordmark.jsx. The
+   component writes --charge (0..1, scroll speed) and toggles .is-strike;
+   everything below is driven by those two. */
 .wordmark {
+  --charge: 0;
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 13px;
   text-decoration: none;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  color: var(--ink);
+}
+
+a.wordmark {
+  position: relative;
+  padding: 4px 2px;
+  margin: -4px -2px;
+  --lift: 0;
+}
+
+a.wordmark:hover,
+a.wordmark:focus-visible {
+  --lift: 1;
+}
+
+a.wordmark:focus-visible {
+  outline: 2px solid var(--spark);
+  outline-offset: 6px;
+  border-radius: 4px;
+}
+
+.wordmark-text {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 11px;
+}
+
+.wordmark-given {
+  display: inline-flex;
+  font-family: var(--serif);
+  font-weight: 640;
+  font-size: 23px;
+  line-height: 1;
+  letter-spacing: -0.028em;
+  text-transform: none;
+}
+
+.wordmark-family {
+  display: inline-flex;
+  font-family: var(--sans);
+  font-weight: 500;
+  font-size: 10.5px;
+  line-height: 1;
+  letter-spacing: 0.26em;
+  text-indent: 0.26em;
   text-transform: uppercase;
-  font-size: 14px;
+  color: var(--muted);
+  transform: translateY(-1px);
+}
+
+/* Charge is ambient: while the page is moving, pink bleeds into the
+   letters and a halo comes up under them. At rest it is simply ink. */
+.glyph {
+  display: inline-block;
+  color: color-mix(
+    in srgb,
+    var(--spark) clamp(0%, calc(var(--charge) * 34% + var(--lift) * 52%), 100%),
+    currentcolor
+  );
+  text-shadow: 0 0 calc(var(--charge) * 18px)
+    color-mix(in srgb, var(--spark) calc(var(--charge) * 55%), transparent);
+  transition: color 320ms ease;
+}
+
+/* A strike runs the flicker letter by letter, so the charge reads as
+   something travelling through the name rather than a tint on all of it.
+   Alternate strikes run it the other way, so an untouched page never
+   repeats the same beat. */
+.is-strike .glyph {
+  /* No fill mode: the strike must hand the letter back to its hover and
+     charge colours when it ends, not pin it to the last keyframe. */
+  animation: glyph-strike 620ms cubic-bezier(0.3, 0.8, 0.3, 1);
+  animation-delay: calc(var(--i) * 46ms);
+}
+
+.is-strike.is-alt .glyph {
+  animation-delay: calc((var(--n) - var(--i)) * 46ms);
+}
+
+.is-strike.is-alt .bolt {
+  transform: scaleX(-1);
+}
+
+@keyframes glyph-strike {
+  0% {
+    color: currentcolor;
+  }
+  14% {
+    color: color-mix(in srgb, var(--spark-lit) 88%, currentcolor);
+    text-shadow:
+      0 0 2px var(--spark-lit),
+      0 0 14px color-mix(in srgb, var(--spark) 70%, transparent);
+  }
+  30% {
+    color: currentcolor;
+    text-shadow: none;
+  }
+  46% {
+    color: color-mix(in srgb, var(--spark) 62%, currentcolor);
+    text-shadow: 0 0 10px color-mix(in srgb, var(--spark) 45%, transparent);
+  }
+  100% {
+    color: currentcolor;
+    text-shadow: none;
+  }
+}
+
+/* The hairline is the charge meter: grey at rest, pink and taller the
+   faster the page is moving. */
+.wordmark-rule {
+  align-self: center;
+  width: 1px;
+  height: calc(15px + var(--charge) * 5px);
+  background: color-mix(
+    in srgb,
+    var(--spark) clamp(0%, calc(var(--charge) * 100% + var(--lift) * 85%), 100%),
+    var(--line)
+  );
+  box-shadow: 0 0 calc(var(--charge) * 10px)
+    color-mix(in srgb, var(--spark) calc(var(--charge) * 70%), transparent);
+  transition: background 320ms ease;
+}
+
+/* The bolt itself: a jagged streak over the lockup, drawn left to right
+   on a strike and gone again inside a second. */
+.bolt {
+  position: absolute;
+  inset: -3px -7px -1px -7px;
+  width: calc(100% + 14px);
+  height: calc(100% + 4px);
+  overflow: visible;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.bolt-path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 300;
+  stroke-dashoffset: 300;
+}
+
+.bolt-glow {
+  stroke: var(--spark);
+  stroke-width: 4;
+  opacity: 0.24;
+  filter: blur(2.5px);
+}
+
+.bolt-core {
+  stroke: var(--spark-lit);
+  stroke-width: 1;
+}
+
+.is-strike .bolt {
+  animation: bolt-flash 700ms ease-out;
+}
+
+.is-strike .bolt-path {
+  animation: bolt-draw 560ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.is-strike .bolt-glow {
+  animation-duration: 640ms;
+}
+
+@keyframes bolt-draw {
+  0% {
+    stroke-dashoffset: 300;
+  }
+  55% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -300;
+  }
+}
+
+@keyframes bolt-flash {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  10%,
+  60% {
+    opacity: 0.86;
+  }
 }
 
 .mark {
-  width: 30px;
-  height: 30px;
+  position: relative;
+  width: 34px;
+  height: 34px;
   display: grid;
   place-items: center;
-  background: linear-gradient(#c2410c, #7a1f12);
+  background: linear-gradient(152deg, #d9560f, #7a1f12);
   color: #fff8ee;
   font-family: var(--serif);
-  font-size: 15px;
-  border-radius: 5px;
+  font-weight: 640;
+  font-size: 17px;
+  border-radius: 11px;
   letter-spacing: 0;
+  overflow: hidden;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 225, 0.42),
+    inset 0 0 0 1px rgba(60, 16, 6, 0.35),
+    0 8px 18px -10px rgba(122, 31, 18, 0.95),
+    0 0 calc(var(--charge) * 26px)
+      color-mix(in srgb, var(--spark) calc(var(--charge) * 60%), transparent);
+  transform: rotate(calc(var(--lift) * -4deg)) translateY(calc(var(--lift) * -1px));
+  transition: transform 520ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+/* A light sweeps across the plate when the lockup is entered, and the
+   plate takes a pink cast at the head of a strike. */
+.mark::after {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  background: linear-gradient(
+    72deg,
+    transparent 38%,
+    rgba(255, 240, 225, 0.5) 50%,
+    transparent 62%
+  );
+  transform: translateX(calc(-100% + var(--lift) * 200%));
+  transition: transform 760ms cubic-bezier(0.33, 0.1, 0.2, 1);
+}
+
+.mark::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--spark);
+  mix-blend-mode: screen;
+  opacity: 0;
+}
+
+.is-strike .mark::before {
+  animation: mark-arc 680ms ease-out;
+}
+
+@keyframes mark-arc {
+  0% {
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.55;
+  }
+  34% {
+    opacity: 0.08;
+  }
+  48% {
+    opacity: 0.32;
+  }
+  100% {
+    opacity: 0;
+  }
 }
 
 .nav-links {
@@ -1156,6 +1396,33 @@ dd {
     letter-spacing: 0.1em;
   }
 
+  /* The lockup is the widest thing in the bar, so it is the thing that
+     gives way: smaller name, tighter tracking on the surname. */
+  .wordmark {
+    gap: 10px;
+  }
+
+  .wordmark-text {
+    gap: 9px;
+  }
+
+  .wordmark-given {
+    font-size: 20px;
+  }
+
+  .wordmark-family {
+    font-size: 9.5px;
+    letter-spacing: 0.18em;
+    text-indent: 0.18em;
+  }
+
+  .mark {
+    width: 30px;
+    height: 30px;
+    font-size: 15px;
+    border-radius: 9px;
+  }
+
   .section-head,
   .principles,
   .facts,
@@ -1303,6 +1570,26 @@ dd {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  /* No charge, no strike, no bolt: the component never wires the scroll
+     up under reduced motion, and the plate holds still. */
+  .glyph,
+  .wordmark-rule,
+  .mark,
+  .mark::after,
+  .mark::before,
+  .bolt {
+    animation: none;
+    transition-duration: 1ms;
+  }
+
+  .bolt {
+    display: none;
+  }
+
+  .mark {
+    transform: none;
   }
 
   .hero.is-static .hero-stage {
@@ -1496,14 +1783,7 @@ dd {
 }
 
 /* ---------------------------------------------------------------
-   Credentials.
-
-   A certification is not a list row — it is a minted plate: the
-   issuer's own mark, the credential, and the number that proves it.
-   The number resolves out of noise the first time the plate is seen,
-   the foil catches the pointer the way a printed credential does,
-   and both things a visitor might want — copying the number, opening
-   the issuer's record — are a single action away.
+   Credentials. Same paper, ink, and accent as the rest of the page.
    --------------------------------------------------------------- */
 .cred-list {
   grid-column: 2;
@@ -1537,11 +1817,9 @@ dd {
   gap: 2px 16px;
   padding: 22px 22px 20px;
   border-radius: 14px;
-  border: 1px solid var(--plate-line);
-  background:
-    radial-gradient(135% 110% at 12% -10%, var(--plate-2), transparent 58%),
-    var(--plate);
-  color: var(--plate-ink);
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
   isolation: isolate;
   overflow: hidden;
   transform: perspective(900px) rotateX(var(--lean-x)) rotateY(var(--lean-y));
@@ -1560,7 +1838,7 @@ dd {
   background: repeating-linear-gradient(
     104deg,
     transparent 0 2px,
-    color-mix(in srgb, var(--plate-glow) 40%, transparent) 2px 3px,
+    color-mix(in srgb, var(--accent) 18%, transparent) 2px 3px,
     transparent 3px 7px
   );
   -webkit-mask-image: radial-gradient(180px 180px at var(--px) var(--py), #000, transparent 70%);
@@ -1575,13 +1853,10 @@ dd {
   position: absolute;
   inset: -45%;
   z-index: -1;
-  background: conic-gradient(
-    from 190deg at var(--px) var(--py),
-    transparent 0deg,
-    color-mix(in srgb, var(--plate-glow) 58%, transparent) 72deg,
-    color-mix(in srgb, #f6d7b8 42%, transparent) 152deg,
-    color-mix(in srgb, #c2410c 52%, transparent) 232deg,
-    transparent 332deg
+  background: radial-gradient(
+    closest-side at var(--px) var(--py),
+    color-mix(in srgb, var(--wash) 90%, transparent),
+    transparent 72%
   );
   filter: blur(34px);
   opacity: 0;
@@ -1613,7 +1888,7 @@ dd {
   background: linear-gradient(
     104deg,
     transparent 36%,
-    color-mix(in srgb, var(--plate-glow) 34%, transparent) 50%,
+    color-mix(in srgb, var(--wash) 70%, transparent) 50%,
     transparent 64%
   );
 }
@@ -1637,7 +1912,7 @@ dd {
 }
 
 .cred :focus-visible {
-  outline-color: var(--plate-glow);
+  outline-color: var(--accent);
 }
 
 .cred-mark {
@@ -1648,9 +1923,9 @@ dd {
   display: grid;
   place-items: center;
   border-radius: 10px;
-  border: 1px solid color-mix(in srgb, var(--plate-glow) 28%, transparent);
-  background: color-mix(in srgb, var(--plate-glow) 14%, transparent);
-  color: var(--plate-ink);
+  border: 1px solid var(--line);
+  background: var(--wash);
+  color: var(--accent-ink);
 }
 
 .cred-mark svg {
@@ -1668,21 +1943,21 @@ dd {
   line-height: 1.24;
   letter-spacing: -0.015em;
   text-wrap: balance;
-  color: var(--plate-ink);
+  color: var(--ink);
 }
 
 .cred .cred-issuer {
   grid-area: issuer;
   margin: 5px 0 0;
   font-size: 13px;
-  color: var(--plate-ink-soft);
+  color: var(--muted);
 }
 
 .cred-strip {
   grid-area: strip;
   margin-top: 20px;
   padding-top: 13px;
-  border-top: 1px solid color-mix(in srgb, var(--plate-glow) 24%, transparent);
+  border-top: 1px solid var(--line);
   display: grid;
   gap: 12px;
   justify-items: start;
@@ -1713,7 +1988,7 @@ dd {
   font-size: 10px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--plate-ink-soft);
+  color: var(--ink-faint);
 }
 
 .cred-code-value {
@@ -1724,7 +1999,7 @@ dd {
   letter-spacing: 0.01em;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
-  color: var(--plate-ink);
+  color: var(--ink);
 }
 
 .cred-code-act {
@@ -1736,8 +2011,8 @@ dd {
   text-transform: uppercase;
   padding: 6px 11px;
   border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--plate-glow) 30%, transparent);
-  color: var(--plate-ink-soft);
+  border: 1px solid var(--line);
+  color: var(--muted);
   transition:
     background 240ms ease,
     border-color 240ms ease,
@@ -1746,15 +2021,15 @@ dd {
 
 .cred-code:hover .cred-code-act,
 .cred-code:focus-visible .cred-code-act {
-  background: color-mix(in srgb, var(--plate-glow) 20%, transparent);
-  border-color: color-mix(in srgb, var(--plate-glow) 54%, transparent);
-  color: var(--plate-ink);
+  background: var(--wash);
+  border-color: var(--accent);
+  color: var(--ink);
 }
 
 .cred-code.is-copied .cred-code-act {
-  background: var(--plate-glow);
-  border-color: var(--plate-glow);
-  color: #1d1208;
+  background: var(--btn-bg);
+  border-color: var(--btn-bg);
+  color: var(--btn-ink);
 }
 
 .cred-verify {
@@ -1762,8 +2037,8 @@ dd {
   align-items: center;
   gap: 7px;
   font-size: 13px;
-  color: var(--plate-ink);
-  text-decoration-color: color-mix(in srgb, var(--plate-glow) 65%, transparent);
+  color: var(--accent-ink);
+  text-decoration-color: color-mix(in srgb, var(--accent) 55%, transparent);
   text-underline-offset: 0.22em;
   white-space: nowrap;
 }

@@ -1,7 +1,7 @@
 import resume from "../assets/documents/Satya_M_AI_Engineer_Resume.pdf";
 
 export const profile = {
-  name: "Satya M",
+  name: "Satya Mothukuri",
   role: "AI / GenAI engineer",
   location: "Chennai, India",
   email: "satyamothukuri081@gmail.com",
@@ -139,8 +139,8 @@ export const certifications = [
     /* The number on the certificate. Anyone can check it at the href. */
     code: "d42c6a9f17b94ff0a659debf9b3fbc5b",
     codeLabel: "Validation number",
-    href: "https://aws.amazon.com/verification",
-    hrefLabel: "Verify at AWS",
+    href: "https://www.credly.com/badges/03442e65-2d45-4d41-b42c-b7383bcbd106/public_url",
+    hrefLabel: "Open Credly badge",
   },
   {
     id: "claude-foundations",
