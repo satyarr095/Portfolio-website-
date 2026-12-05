@@ -68,9 +68,6 @@ const PixelCanvas = forwardRef(function PixelCanvas(
     };
 
     const paintLayer = (target, layer, w, h, alpha) => {
-      // `layer` is undefined when only one source was given: a single
-      // image still runs the two-layer blend path with the second at
-      // zero alpha.
       if (!layer || !layer.ready || alpha <= 0.002) return;
       const [x, y, dw, dh] = fit(layer, w, h);
       target.globalAlpha = clamp(alpha);
@@ -91,8 +88,6 @@ const PixelCanvas = forwardRef(function PixelCanvas(
         ctx.fillRect(0, 0, width, height);
       }
 
-      // Block size in device pixels. eased so the mosaic opens up fast
-      // and resolves slowly, which is the half that reads as "focusing".
       const cell = (1 + easeIO(clamp(pix)) * (cellMax - 1)) * dpr;
 
       if (cell < 2.5 * dpr) {
@@ -114,7 +109,6 @@ const PixelCanvas = forwardRef(function PixelCanvas(
       bctx.clearRect(0, 0, cols, rows);
       bctx.imageSmoothingEnabled = true;
       bctx.imageSmoothingQuality = "high";
-      // Both images resampled onto the same grid, blended as pixels.
       paintLayer(bctx, a, cols, rows, 1 - fade);
       paintLayer(bctx, b, cols, rows, fade);
 
@@ -128,7 +122,6 @@ const PixelCanvas = forwardRef(function PixelCanvas(
         return;
       }
 
-      // Chunky: hand-paint the blocks so we can leave a grid gap.
       const gap = clamp((cell / dpr - 6) / 9) * Math.min(blockW, blockH) * 0.13;
       const data = bctx.getImageData(0, 0, cols, rows).data;
       const w = Math.max(1, blockW - gap);

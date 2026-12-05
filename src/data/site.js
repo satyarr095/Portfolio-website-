@@ -132,13 +132,25 @@ export const principles = [
 
 export const certifications = [
   {
+    id: "aws-saa",
     name: "AWS Certified Solutions Architect – Associate",
-    note: "Validation d42c6a9f17b94ff0a659debf9b3fbc5b",
+    issuer: "Amazon Web Services",
+    mark: "aws",
+    /* The number on the certificate. Anyone can check it at the href. */
+    code: "d42c6a9f17b94ff0a659debf9b3fbc5b",
+    codeLabel: "Validation number",
+    href: "https://aws.amazon.com/verification",
+    hrefLabel: "Verify at AWS",
   },
   {
+    id: "claude-foundations",
     name: "Claude Certified Developer – Foundations",
-    note: "Credly badge",
+    issuer: "Anthropic",
+    mark: "claude",
+    code: "dffa5d98-ff0c-4e32-ac6f-926cf5a0dff0",
+    codeLabel: "Badge ID",
     href: "https://www.credly.com/badges/dffa5d98-ff0c-4e32-ac6f-926cf5a0dff0/public_url",
+    hrefLabel: "Open Credly badge",
   },
 ];
 

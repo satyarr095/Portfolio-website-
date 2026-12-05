@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import { useGSAP } from "@gsap/react";
 import suit from "../assets/images/satya-suit.webp";
 import {
   certifications,
@@ -8,16 +10,71 @@ import {
   roles,
 } from "../data/site.js";
 import { technologies } from "../data/tech.js";
+import { reducedMotion } from "../lib/fx.js";
+import Credential from "./Credential.jsx";
 import Hero from "./Hero.jsx";
 import OrbitProjects from "./OrbitProjects.jsx";
 import PixelReveal from "./PixelReveal.jsx";
+import PracticePortrait from "./PracticePortrait.jsx";
+import ResumeButton from "./ResumeButton.jsx";
+import Role from "./Role.jsx";
+import { GrainScene } from "./scenes/index.jsx";
 import TechIcon from "./TechIcon.jsx";
+import ThemeToggle from "./ThemeToggle.jsx";
 
 const PRACTICE_FACE = [{ src: suit, alt: "Satya M", focal: [0.5, 0.24] }];
 
 export default function Home({ onOpen }) {
+  const rootRef = useRef(null);
   const [openRole, setOpenRole] = useState(roles[0].id);
-  const [menuOpen, setMenuOpen] = useState(false);
+
+  useGSAP(
+    () => {
+      if (reducedMotion()) return;
+      gsap.utils.toArray(".rise").forEach((el) => {
+        /* `opacity`, not `autoAlpha`. autoAlpha also sets
+           visibility:hidden, which takes the section out of the tab
+           order — and since the reveal only fires on scroll, and the
+           scroll only happens if something inside can take focus, a
+           keyboard visitor could never reach anything below the hero. */
+        const tween = gsap.from(el, {
+          opacity: 0,
+          y: 22,
+          duration: 0.7,
+          ease: "power2.out",
+          scrollTrigger: {
+            trigger: el,
+            start: "top 86%",
+            once: true,
+          },
+        });
+
+        /* Tabbing into a section the scroll has not reached yet reveals
+           it at once, rather than parking focus on invisible content. */
+        el.addEventListener("focusin", () => tween.progress(1), { once: true });
+      });
+
+      /* The stack lands after its section does: eighteen brand plates
+         popping in one after another, which is the same block mosaic
+         the hero portrait resolves out of. */
+      const chips = gsap.utils.toArray(".tech-grid li");
+      if (chips.length) {
+        gsap.from(chips, {
+          scale: 0.5,
+          opacity: 0,
+          duration: 0.5,
+          ease: "back.out(1.8)",
+          stagger: { each: 0.03, from: "start" },
+          scrollTrigger: {
+            trigger: ".tech-grid",
+            start: "top 80%",
+            once: true,
+          },
+        });
+      }
+    },
+    { scope: rootRef }
+  );
 
   /* The nav is sticky, so it occupies flow space and pushes the hero's
      stage down by its own height. Publish that height so the stage can
@@ -41,21 +98,10 @@ export default function Home({ onOpen }) {
     };
   }, []);
 
-  useEffect(() => {
-    document.body.style.overflow = menuOpen ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [menuOpen]);
-
-  function closeMenu() {
-    setMenuOpen(false);
-  }
-
   return (
-    <>
+    <div ref={rootRef}>
       <header className="nav">
-        <a className="wordmark" href="#top" onClick={closeMenu}>
+        <a className="wordmark" href="#top">
           <span className="mark" aria-hidden="true">
             S
           </span>
@@ -67,39 +113,17 @@ export default function Home({ onOpen }) {
           <a href="#stack">Stack</a>
           <a href="#contact">Contact</a>
         </nav>
-        <button
-          className="menu-btn"
-          aria-expanded={menuOpen}
-          aria-controls="mobile-menu"
-          onClick={() => setMenuOpen((v) => !v)}
-        >
-          {menuOpen ? "Close" : "Menu"}
-        </button>
-      </header>
-
-      {menuOpen && (
-        <div id="mobile-menu" className="mobile-menu">
-          <a href="#work" onClick={closeMenu}>
-            Work
-          </a>
-          <a href="#practice" onClick={closeMenu}>
-            Practice
-          </a>
-          <a href="#stack" onClick={closeMenu}>
-            Stack
-          </a>
-          <a href="#contact" onClick={closeMenu}>
-            Contact
-          </a>
+        <div className="nav-end">
+          <ThemeToggle />
         </div>
-      )}
+      </header>
 
       <main id="top">
         <Hero />
 
         <OrbitProjects onOpen={onOpen} />
 
-        <section id="practice" className="section">
+        <section id="practice" className="section rise">
           <div className="section-head">
             <h2>How I work</h2>
             <p>
@@ -110,24 +134,26 @@ export default function Home({ onOpen }) {
           <div className="practice-grid">
             <ol className="principles">
               {principles.map((item) => (
-                <li key={item.kicker}>
-                  <span>{item.kicker}</span>
+                <li key={item.title}>
                   <h3>{item.title}</h3>
                   <p>{item.body}</p>
                 </li>
               ))}
             </ol>
-            <PixelReveal
-              sources={PRACTICE_FACE}
-              className="practice-face"
-              strength={20}
-              label="Portrait of Satya M"
-              caption="Chennai, India"
-            />
+            <PracticePortrait>
+              <PixelReveal
+                sources={PRACTICE_FACE}
+                className="practice-face"
+                strength={20}
+                label="Portrait of Satya M"
+                caption="Chennai, India"
+              />
+            </PracticePortrait>
           </div>
         </section>
 
-        <section className="section" aria-labelledby="experience-heading">
+        <section className="section rise grain-section" aria-labelledby="experience-heading">
+          <GrainScene />
           <div className="section-head">
             <h2 id="experience-heading">Experience</h2>
             <p>
@@ -136,62 +162,33 @@ export default function Home({ onOpen }) {
             </p>
           </div>
           <ul className="roles">
-            {roles.map((role) => {
-              const open = openRole === role.id;
-              return (
-                <li key={role.id} className={open ? "open" : ""}>
-                  <button
-                    className="role-toggle"
-                    aria-expanded={open}
-                    onClick={() => setOpenRole(open ? "" : role.id)}
-                  >
-                    <span>
-                      <strong>{role.company}</strong>
-                      <em>{role.title}</em>
-                    </span>
-                    <span className="role-meta">
-                      {role.dates}
-                      <small>
-                        {role.length} · {role.place}
-                      </small>
-                    </span>
-                  </button>
-                  {open && (
-                    <div className="role-body">
-                      <p>{role.blurb}</p>
-                      <ul>
-                        {role.points.map((point) => (
-                          <li key={point}>{point}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                </li>
-              );
-            })}
+            {roles.map((role) => (
+              <Role
+                key={role.id}
+                role={role}
+                open={openRole === role.id}
+                onToggle={() => setOpenRole(openRole === role.id ? "" : role.id)}
+              />
+            ))}
           </ul>
 
           <div className="facts">
-            <article>
+            <article className="fact-education">
               <h3>Education</h3>
-              <p>{education.degree}</p>
-              <p className="muted">
-                {education.school} · {education.dates} · {education.detail}
-              </p>
+              <div>
+                <p>{education.degree}</p>
+                <p className="muted">
+                  {education.school} · {education.dates} · {education.detail}
+                </p>
+              </div>
             </article>
-            <article>
+
+            <article className="fact-creds">
               <h3>Certifications</h3>
-              <ul>
+              <ul className="cred-list">
                 {certifications.map((cert) => (
-                  <li key={cert.name}>
-                    {cert.href ? (
-                      <a href={cert.href} target="_blank" rel="noreferrer">
-                        {cert.name}
-                      </a>
-                    ) : (
-                      cert.name
-                    )}
-                    <small>{cert.note}</small>
+                  <li key={cert.id}>
+                    <Credential cert={cert} />
                   </li>
                 ))}
               </ul>
@@ -199,7 +196,7 @@ export default function Home({ onOpen }) {
           </div>
         </section>
 
-        <section id="stack" className="section">
+        <section id="stack" className="section stack-section rise">
           <div className="stack-head">
             <h2>Technologies</h2>
             <p>{profile.years} of experience</p>
@@ -219,7 +216,7 @@ export default function Home({ onOpen }) {
         </section>
       </main>
 
-      <footer id="contact" className="footer">
+      <footer id="contact" className="footer rise">
         <div>
           <p className="wordmark footer-name">Satya M</p>
           <p className="muted">
@@ -263,14 +260,12 @@ export default function Home({ onOpen }) {
               </a>
             </li>
             <li>
-              <a href={profile.resume} download="Satya_M_AI_Engineer_Resume.pdf">
-                Resume PDF
-              </a>
+              <ResumeButton label="Resume PDF" />
             </li>
           </ul>
         </div>
         <p className="copy">© {new Date().getFullYear()} Satya M</p>
       </footer>
-    </>
+    </div>
   );
 }

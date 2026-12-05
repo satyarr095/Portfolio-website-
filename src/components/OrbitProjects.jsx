@@ -6,19 +6,15 @@ import Arrow from "./Arrow.jsx";
 const N = projects.length;
 const STEP = TAU / N;
 
-/** True while the viewport is too narrow, or motion is unwelcome. */
+/** The flat list is only for reduced motion. Narrow screens use the same ring. */
 function useFlatLayout() {
   const [flat, setFlat] = useState(() => {
     if (typeof window === "undefined") return true;
-    return (
-      reducedMotion() || window.matchMedia("(max-width: 820px), (pointer: coarse)").matches
-    );
+    return reducedMotion();
   });
 
   useEffect(() => {
-    const query = window.matchMedia(
-      "(max-width: 820px), (pointer: coarse), (prefers-reduced-motion: reduce)"
-    );
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
     const sync = () => setFlat(query.matches);
     query.addEventListener("change", sync);
     sync();
@@ -71,8 +67,11 @@ export default function OrbitProjects({ onOpen }) {
 
     const place = () => {
       const p = progressRef.current;
-      const rx = Math.min(stage.offsetWidth * 0.35, 352);
-      const ry = Math.min(stage.offsetHeight * 0.2, 112);
+      const wide = stage.offsetWidth >= 760;
+      const rx = wide ? Math.min(stage.offsetWidth * 0.35, 352) : stage.offsetWidth * 0.26;
+      const ry = wide
+        ? Math.min(stage.offsetHeight * 0.2, 112)
+        : Math.min(16, stage.offsetHeight * 0.04);
       const rot = p * STEP * (N - 1);
       const spin = (1 - pop) * -0.85;
 
@@ -198,18 +197,14 @@ export default function OrbitProjects({ onOpen }) {
                 cardRefs.current[i] = node;
               }}
               onClick={() => handleCard(i)}
-              aria-label={
-                i === active
-                  ? `Open case study: ${project.name}`
-                  : `Bring ${project.name} to the front`
-              }
             >
               <span className="idx">{project.index}</span>
               <h3>{project.name}</h3>
               <p>{project.line}</p>
               <span className="orbit-outcome">{project.outcome}</span>
               <span className="orbit-cta">
-                More information <Arrow />
+                {i === active ? "Read the case study" : "Bring to the front"}
+                <Arrow />
               </span>
             </button>
           ))}

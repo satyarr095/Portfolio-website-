@@ -2,8 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import natural from "../assets/images/satya-natural.webp";
 import suit from "../assets/images/satya-suit.webp";
 import { bell, easeIO, reducedMotion, seg, smooth, trackPointer, trackScroll } from "../lib/fx.js";
+import { onPull } from "../lib/smoothScroll.js";
 import { profile } from "../data/site.js";
 import PixelCanvas from "./PixelCanvas.jsx";
+import ResumeButton from "./ResumeButton.jsx";
 
 /* Suit first, then the candid shot. Focal points keep the face centred in
    a square crop — the two files are framed differently. */
@@ -42,6 +44,7 @@ export default function Hero() {
     let scrollP = 0;
     let px = 0;
     let py = 0;
+    let pull = 0;
 
     const paint = () => {
       const p = scrollP;
@@ -59,7 +62,9 @@ export default function Hero() {
       const out = seg(p, 0.7, 0.88);
       const portrait = portraitRef.current;
       if (portrait) {
-        portrait.style.transform = `translate3d(${-px * 24}px, ${-py * 16 - 0.2 * H * rise}px, 0) scale(${1 - 0.14 * rise})`;
+        const s = 1 - 0.14 * rise;
+        portrait.style.transformOrigin = pull > 0.001 ? "center top" : "center center";
+        portrait.style.transform = `translate3d(${-px * 24}px, ${-py * 16 - 0.2 * H * rise}px, 0) scale(${s}, ${s * (1 + pull)})`;
         portrait.style.opacity = `${1 - out}`;
         portrait.style.filter = out > 0.001 ? `blur(${out * 10}px)` : "none";
       }
@@ -99,8 +104,12 @@ export default function Hero() {
         scrollP = p;
         paint();
       },
-      { ease: 0.16 }
+      { ease: 1 }
     );
+    const stopPull = onPull((value) => {
+      pull = value;
+      paint();
+    });
     const stopPointer = trackPointer((x, y) => {
       px = x;
       py = y;
@@ -110,6 +119,7 @@ export default function Hero() {
     return () => {
       stopScroll();
       stopPointer();
+      stopPull();
     };
   }, [reduce]);
 
@@ -145,13 +155,7 @@ export default function Hero() {
             <a className="btn" href="#work">
               Shipped work
             </a>
-            <a
-              className="btn ghost"
-              href={profile.resume}
-              download="Satya_M_AI_Engineer_Resume.pdf"
-            >
-              Download CV
-            </a>
+            <ResumeButton ghost label="Download CV" />
           </div>
           <p className="hero-meta">
             {profile.role} · {profile.location}
