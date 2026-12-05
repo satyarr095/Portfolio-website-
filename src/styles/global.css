@@ -1,0 +1,2167 @@
+:root {
+  --nav-h: 66px;
+  --paper: #f4efe6;
+  --paper-2: #ebe4d8;
+  --ink: #1b1612;
+  --muted: #6d655c;
+  --line: #d9d0c3;
+  --accent: #c2410c;
+  --accent-ink: #9a3412;
+  --wash: #f6d7b8;
+  --shadow: 0 24px 60px rgba(40, 24, 12, 0.12);
+  --serif: "Fraunces", "Iowan Old Style", Palatino, serif;
+  --sans: "Outfit", "Avenir Next", sans-serif;
+  --max: 1080px;
+  --ink-soft: #3c342c;
+  --ink-faint: #5f574d;
+  --tech: #8a847c;
+  --card: color-mix(in srgb, white 45%, var(--paper));
+  --chip: color-mix(in srgb, white 40%, transparent);
+  --btn-bg: #1b1612;
+  --btn-ink: #f7f1e8;
+  --btn-hover-ink: #fff8f3;
+  --scrollbar: #bfb4a2;
+  --scrollbar-hover: #a89c88;
+  --orbit: color-mix(in srgb, var(--paper) 88%, white);
+  /* The wordmark's own colour: a pink that has no other job on the page,
+     so a flash of it always reads as the name firing. */
+  --spark: #ff2d87;
+  --spark-lit: #ff6fb0;
+  color-scheme: light;
+}
+
+html[data-theme="dark"] {
+  --paper: #12100e;
+  --paper-2: #1c1916;
+  --ink: #f4efe6;
+  --ink-soft: #d9cfc3;
+  --ink-faint: #b3a89c;
+  --tech: #b3a89c;
+  --muted: #b3a89c;
+  --line: #3a322b;
+  --accent: #e07a3d;
+  --accent-ink: #f0a36a;
+  --wash: #3d2418;
+  --shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  --card: color-mix(in srgb, white 5%, var(--paper-2));
+  --chip: color-mix(in srgb, white 6%, transparent);
+  --btn-bg: #f4efe6;
+  --btn-ink: #1b1612;
+  --btn-hover-ink: #fff8f3;
+  --scrollbar: #4a4038;
+  --scrollbar-hover: #6b5e52;
+  --orbit: color-mix(in srgb, var(--paper-2) 92%, white);
+  --spark: #ff5ca8;
+  --spark-lit: #ffa3d0;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar) var(--paper);
+}
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(1200px 500px at 80% -10%, rgba(226, 122, 58, 0.16), transparent 60%),
+    var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-weight: 400;
+  line-height: 1.5;
+  text-rendering: optimizeLegibility;
+}
+
+body::before {
+  content: "";
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  opacity: 0.18;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+  mix-blend-mode: multiply;
+}
+
+html[data-theme="dark"] body::before {
+  mix-blend-mode: overlay;
+  opacity: 0.22;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--wash) 82%, var(--accent));
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+html {
+  caret-color: var(--accent);
+}
+
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--paper);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar);
+  border: 3px solid var(--paper);
+  border-radius: 99px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-hover);
+}
+
+/* One arrow, one stroke weight. */
+.arrow {
+  flex: none;
+  display: inline-block;
+}
+
+.arrow-left {
+  transform: scaleX(-1);
+}
+
+.role-meta,
+.orbit-outcome {
+  font-variant-numeric: tabular-nums;
+}
+
+button,
+a {
+  font: inherit;
+}
+
+.skip {
+  position: absolute;
+  left: 12px;
+  top: -40px;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 8px 12px;
+  z-index: 20;
+}
+
+.skip:focus {
+  top: 12px;
+}
+
+.page {
+  min-height: 100vh;
+}
+
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  /* Full-bleed band, contents on the page's own measure: a sticky bar
+     that stopped 180px short of the window edge read as a bug. */
+  padding: 22px max(28px, calc((100% - var(--nav-max, var(--max))) / 2 + 28px));
+  background: color-mix(in srgb, var(--paper) 86%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+/* The case study sets a narrower measure, so its bar follows it. */
+.case-nav {
+  --nav-max: 820px;
+}
+
+/* The wordmark is the one thing in the bar meant to be looked at rather
+   than read past: a serif given name, a hairline, and the family name set
+   small and wide. It is also wired to the scroll — see Wordmark.jsx. The
+   component writes --charge (0..1, scroll speed) and toggles .is-strike;
+   everything below is driven by those two. */
+.wordmark {
+  --charge: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 13px;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+a.wordmark {
+  position: relative;
+  padding: 4px 2px;
+  margin: -4px -2px;
+  --lift: 0;
+}
+
+a.wordmark:hover,
+a.wordmark:focus-visible {
+  --lift: 1;
+}
+
+a.wordmark:focus-visible {
+  outline: 2px solid var(--spark);
+  outline-offset: 6px;
+  border-radius: 4px;
+}
+
+.wordmark-text {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 11px;
+}
+
+.wordmark-given {
+  display: inline-flex;
+  font-family: var(--serif);
+  font-weight: 640;
+  font-size: 23px;
+  line-height: 1;
+  letter-spacing: -0.028em;
+  text-transform: none;
+}
+
+.wordmark-family {
+  display: inline-flex;
+  font-family: var(--sans);
+  font-weight: 500;
+  font-size: 10.5px;
+  line-height: 1;
+  letter-spacing: 0.26em;
+  text-indent: 0.26em;
+  text-transform: uppercase;
+  color: var(--muted);
+  transform: translateY(-1px);
+}
+
+/* Charge is ambient: while the page is moving, pink bleeds into the
+   letters and a halo comes up under them. At rest it is simply ink. */
+.glyph {
+  display: inline-block;
+  color: color-mix(
+    in srgb,
+    var(--spark) clamp(0%, calc(var(--charge) * 34% + var(--lift) * 52%), 100%),
+    currentcolor
+  );
+  text-shadow: 0 0 calc(var(--charge) * 18px)
+    color-mix(in srgb, var(--spark) calc(var(--charge) * 55%), transparent);
+  transition: color 320ms ease;
+}
+
+/* A strike runs the flicker letter by letter, so the charge reads as
+   something travelling through the name rather than a tint on all of it.
+   Alternate strikes run it the other way, so an untouched page never
+   repeats the same beat. */
+.is-strike .glyph {
+  /* No fill mode: the strike must hand the letter back to its hover and
+     charge colours when it ends, not pin it to the last keyframe. */
+  animation: glyph-strike 620ms cubic-bezier(0.3, 0.8, 0.3, 1);
+  animation-delay: calc(var(--i) * 46ms);
+}
+
+.is-strike.is-alt .glyph {
+  animation-delay: calc((var(--n) - var(--i)) * 46ms);
+}
+
+.is-strike.is-alt .bolt {
+  transform: scaleX(-1);
+}
+
+@keyframes glyph-strike {
+  0% {
+    color: currentcolor;
+  }
+  14% {
+    color: color-mix(in srgb, var(--spark-lit) 88%, currentcolor);
+    text-shadow:
+      0 0 2px var(--spark-lit),
+      0 0 14px color-mix(in srgb, var(--spark) 70%, transparent);
+  }
+  30% {
+    color: currentcolor;
+    text-shadow: none;
+  }
+  46% {
+    color: color-mix(in srgb, var(--spark) 62%, currentcolor);
+    text-shadow: 0 0 10px color-mix(in srgb, var(--spark) 45%, transparent);
+  }
+  100% {
+    color: currentcolor;
+    text-shadow: none;
+  }
+}
+
+/* The hairline is the charge meter: grey at rest, pink and taller the
+   faster the page is moving. */
+.wordmark-rule {
+  align-self: center;
+  width: 1px;
+  height: calc(15px + var(--charge) * 5px);
+  background: color-mix(
+    in srgb,
+    var(--spark) clamp(0%, calc(var(--charge) * 100% + var(--lift) * 85%), 100%),
+    var(--line)
+  );
+  box-shadow: 0 0 calc(var(--charge) * 10px)
+    color-mix(in srgb, var(--spark) calc(var(--charge) * 70%), transparent);
+  transition: background 320ms ease;
+}
+
+/* The bolt itself: a jagged streak over the lockup, drawn left to right
+   on a strike and gone again inside a second. */
+.bolt {
+  position: absolute;
+  inset: -3px -7px -1px -7px;
+  width: calc(100% + 14px);
+  height: calc(100% + 4px);
+  overflow: visible;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.bolt-path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 300;
+  stroke-dashoffset: 300;
+}
+
+.bolt-glow {
+  stroke: var(--spark);
+  stroke-width: 4;
+  opacity: 0.24;
+  filter: blur(2.5px);
+}
+
+.bolt-core {
+  stroke: var(--spark-lit);
+  stroke-width: 1;
+}
+
+.is-strike .bolt {
+  animation: bolt-flash 700ms ease-out;
+}
+
+.is-strike .bolt-path {
+  animation: bolt-draw 560ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.is-strike .bolt-glow {
+  animation-duration: 640ms;
+}
+
+@keyframes bolt-draw {
+  0% {
+    stroke-dashoffset: 300;
+  }
+  55% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -300;
+  }
+}
+
+@keyframes bolt-flash {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  10%,
+  60% {
+    opacity: 0.86;
+  }
+}
+
+.mark {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(152deg, #d9560f, #7a1f12);
+  color: #fff8ee;
+  font-family: var(--serif);
+  font-weight: 640;
+  font-size: 17px;
+  border-radius: 11px;
+  letter-spacing: 0;
+  overflow: hidden;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 225, 0.42),
+    inset 0 0 0 1px rgba(60, 16, 6, 0.35),
+    0 8px 18px -10px rgba(122, 31, 18, 0.95),
+    0 0 calc(var(--charge) * 26px)
+      color-mix(in srgb, var(--spark) calc(var(--charge) * 60%), transparent);
+  transform: rotate(calc(var(--lift) * -4deg)) translateY(calc(var(--lift) * -1px));
+  transition: transform 520ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+/* A light sweeps across the plate when the lockup is entered, and the
+   plate takes a pink cast at the head of a strike. */
+.mark::after {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  background: linear-gradient(
+    72deg,
+    transparent 38%,
+    rgba(255, 240, 225, 0.5) 50%,
+    transparent 62%
+  );
+  transform: translateX(calc(-100% + var(--lift) * 200%));
+  transition: transform 760ms cubic-bezier(0.33, 0.1, 0.2, 1);
+}
+
+.mark::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--spark);
+  mix-blend-mode: screen;
+  opacity: 0;
+}
+
+.is-strike .mark::before {
+  animation: mark-arc 680ms ease-out;
+}
+
+@keyframes mark-arc {
+  0% {
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.55;
+  }
+  34% {
+    opacity: 0.08;
+  }
+  48% {
+    opacity: 0.32;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.nav-links {
+  display: flex;
+  gap: 28px;
+}
+
+.nav-links a {
+  text-decoration: none;
+  font-size: 14px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.nav-links a:hover,
+.nav-links a:focus-visible {
+  color: var(--accent-ink);
+}
+
+.section,
+.footer,
+.case {
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 12px 28px 72px;
+}
+
+.section,
+.footer {
+  scroll-margin-top: 76px;
+}
+
+.hero {
+  position: relative;
+}
+
+/* The scroll stage. Its height is the scroll budget the hero spends on
+   its own animation; the sticky child is what you actually look at.
+   The negative margin cancels the sticky nav's flow space, so the stage
+   is exactly one viewport tall from the very first frame. */
+.hero:not(.is-static) {
+  height: 320vh;
+  margin-top: calc(-1 * var(--nav-h));
+}
+
+.hero-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 2vh, 20px);
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: calc(var(--nav-h) + 16px) 28px 88px;
+  text-align: center;
+}
+
+.hero-copy h1 {
+  font-size: clamp(28px, min(4.3vw, 6vh), 58px);
+  margin-bottom: clamp(10px, 2vh, 18px);
+}
+
+.hero-copy .lede {
+  font-size: clamp(14px, min(1.35vw, 2.1vh), 17px);
+  margin-bottom: clamp(14px, 2.6vh, 24px);
+}
+
+.hero-portrait {
+  position: relative;
+  z-index: 1;
+  width: min(278px, 52vw, 27vh);
+  will-change: transform, opacity, filter;
+}
+
+.portrait-frame {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--paper-2);
+  box-shadow: var(--shadow);
+}
+
+.pixel-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.pixel-canvas.is-live {
+  opacity: 1;
+}
+
+.hero-copy {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 760px;
+  will-change: transform, opacity, filter;
+}
+
+/* The second beat sits on top of the first and owns the whole stage,
+   because by the time it arrives nothing else is still visible. */
+.hero-copy.copy-b {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  max-width: none;
+  padding: calc(var(--nav-h) + 16px) 28px 88px;
+  opacity: 0;
+}
+
+.copy-b h2 {
+  max-width: 24ch;
+  margin: 0 auto;
+}
+
+.copy-b-numbers {
+  max-width: 62ch;
+  margin: 0 auto;
+  font-size: clamp(16px, 1.5vw, 19px);
+  line-height: 1.6;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+
+.copy-b-numbers strong {
+  font-family: var(--serif);
+  font-weight: 620;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-ink);
+  white-space: nowrap;
+}
+
+/* Role and location belong under the claim, not as a label above it. */
+.hero-meta {
+  margin: clamp(12px, 2.4vh, 22px) 0 0;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.hero-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  translate: -50% 0;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Three beats on arrival, then it holds. A hint that pulses forever is
+   noise, and it keeps the page from ever going idle. */
+.hero-hint i {
+  width: 1px;
+  height: 34px;
+  background: linear-gradient(var(--line), var(--accent));
+  animation: hint-drop 2.1s ease-in-out 3 both;
+  transform-origin: top;
+}
+
+@keyframes hint-drop {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+    opacity: 0.4;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+/* Who the work was for. It sits under the summary, where it reads as
+   provenance rather than as a label stapled above the title. */
+.case-meta {
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 12px;
+  color: var(--ink-faint);
+  margin: 0 0 24px;
+}
+
+h1 {
+  font-family: var(--serif);
+  font-weight: 520;
+  font-size: clamp(40px, 6vw, 72px);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  margin: 0 auto 22px;
+  max-width: 16ch;
+}
+
+h1 em {
+  font-style: italic;
+  font-weight: 520;
+  background: linear-gradient(transparent 62%, var(--wash) 62%, var(--wash) 92%, transparent 92%);
+}
+
+.lede {
+  max-width: 54ch;
+  text-wrap: pretty;
+  margin: 0 auto 28px;
+  font-size: 18px;
+  color: var(--ink-soft);
+}
+
+.hero-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  position: relative;
+  z-index: 2;
+}
+
+@media (max-height: 760px) {
+  .hero-hint {
+    display: none;
+  }
+}
+
+.btn,
+.more,
+.back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid var(--ink);
+  background: var(--btn-bg);
+  color: var(--btn-ink);
+  text-decoration: none;
+  padding: 12px 18px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.btn.ghost,
+.more,
+.back {
+  background: transparent;
+  color: var(--ink);
+}
+
+.btn:hover,
+.more:hover,
+.back:hover,
+.btn:focus-visible,
+.more:focus-visible,
+.back:focus-visible {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--btn-hover-ink);
+}
+
+.section-head {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 24px;
+  align-items: end;
+  margin-bottom: 18px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+h2 {
+  font-family: var(--serif);
+  font-weight: 520;
+  font-size: clamp(32px, 4vw, 48px);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  margin: 0;
+  text-wrap: balance;
+}
+
+.section-head p,
+.muted {
+  color: var(--muted);
+  margin: 0;
+}
+
+.section-head p,
+.project-copy p,
+.principles p,
+.role-body p,
+.case p,
+.orbit-card p {
+  text-wrap: pretty;
+}
+
+.projects,
+.principles,
+.roles,
+.chips,
+.profiles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.project-row {
+  display: grid;
+  grid-template-columns: 52px 1fr auto;
+  gap: 18px;
+  align-items: center;
+  padding: 26px 8px;
+  border-top: 1px solid var(--line);
+}
+
+.projects li:last-child .project-row {
+  border-bottom: 1px solid var(--line);
+}
+
+.project-row:hover {
+  background: color-mix(in srgb, var(--paper-2) 75%, transparent);
+}
+
+.idx {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+}
+
+.project-copy h3,
+.principles h3,
+.facts h3,
+.case h2 {
+  font-family: var(--serif);
+  font-weight: 520;
+  letter-spacing: -0.02em;
+  margin: 0 0 6px;
+  font-size: 28px;
+}
+
+.project-copy p {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.more {
+  white-space: nowrap;
+}
+
+.principles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+}
+
+.principles li {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  padding: 24px 22px;
+  min-height: 190px;
+}
+
+
+.principles p,
+.role-body p,
+.case p,
+.facts p {
+  margin: 0;
+}
+
+.roles > li {
+  border-top: 1px solid var(--line);
+}
+
+.roles > li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.role-toggle {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  padding: 22px 4px;
+  cursor: pointer;
+}
+
+.role-toggle strong {
+  display: block;
+  font-family: var(--serif);
+  font-size: 26px;
+  font-weight: 520;
+}
+
+.role-toggle em {
+  color: var(--muted);
+  font-style: normal;
+}
+
+.role-meta {
+  text-align: right;
+  color: var(--muted);
+}
+
+.role-meta small {
+  display: block;
+}
+
+.role-body {
+  padding: 0 4px 24px 4px;
+  max-width: 74ch;
+}
+
+.role-body ul,
+.case ul:not(.chips) {
+  margin: 14px 0 0;
+  padding-left: 18px;
+}
+
+.role-body li + li,
+.case ul:not(.chips) li + li {
+  margin-top: 8px;
+}
+
+.facts {
+  display: grid;
+  gap: 34px;
+  margin-top: 46px;
+}
+
+.fact-education,
+.fact-creds {
+  display: grid;
+  grid-template-columns: minmax(170px, 0.52fr) minmax(0, 2fr);
+  gap: 10px 32px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+.fact-education h3,
+.fact-creds h3 {
+  margin: 0;
+}
+
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chips li {
+  border: 1px solid var(--line);
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: var(--chip);
+  font-size: 14px;
+}
+
+.stack-head h2 {
+  margin-bottom: 8px;
+}
+
+.stack-head p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.tech-grid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 32px 10px;
+  margin: 36px 0 8px;
+  padding: 0;
+}
+
+.tech-grid li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  color: var(--tech);
+  font-size: 13px;
+  line-height: 1.2;
+}
+
+/* Each mark sits on a plate of its own brand colour. The plate is what
+   moves: the glyph is knocked out of it, so colour and legibility
+   travel together. */
+.tech-chip {
+  --lift: 0px;
+  --grow: 1;
+  position: relative;
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  background: var(--brand);
+  color: var(--brand-ink);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--brand-ink) 16%, transparent),
+    0 2px 4px -2px rgba(28, 16, 6, 0.3),
+    0 10px 20px -16px color-mix(in srgb, var(--brand) 70%, black);
+  transform: translateY(var(--lift)) scale(var(--grow));
+  transition:
+    transform 420ms cubic-bezier(0.22, 1.32, 0.38, 1),
+    box-shadow 420ms cubic-bezier(0.22, 1.32, 0.38, 1);
+}
+
+/* The colour the plate throws onto the paper when it lifts. */
+.tech-chip::after {
+  content: "";
+  position: absolute;
+  inset: -14px;
+  z-index: -1;
+  border-radius: 24px;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--brand) 52%, transparent),
+    transparent 78%
+  );
+  opacity: 0;
+  transition: opacity 380ms ease;
+}
+
+.tech-grid svg {
+  width: 28px;
+  height: 28px;
+  display: block;
+}
+
+.tech-grid li:hover .tech-chip,
+.tech-grid li:focus-within .tech-chip {
+  --lift: -6px;
+  --grow: 1.1;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--brand-ink) 26%, transparent),
+    0 4px 6px -3px rgba(28, 16, 6, 0.32),
+    0 20px 30px -18px color-mix(in srgb, var(--brand) 85%, black);
+}
+
+.tech-grid li:hover .tech-chip::after,
+.tech-grid li:focus-within .tech-chip::after {
+  opacity: 1;
+}
+
+.tech-grid li {
+  transition: color 320ms ease;
+}
+
+.tech-grid li:hover {
+  color: var(--ink);
+}
+
+.stack-note {
+  margin-top: 36px;
+  max-width: 46ch;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 22px;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+}
+
+.footer {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr 0.8fr;
+  gap: 28px;
+  border-top: 1px solid var(--line);
+  padding-top: 48px;
+  padding-bottom: 40px;
+}
+
+.footer h2 {
+  font-size: 28px;
+  margin-bottom: 12px;
+}
+
+.footer-name {
+  font-family: var(--serif);
+  letter-spacing: -0.03em;
+  text-transform: none;
+  font-size: 28px;
+  font-weight: 520;
+  margin: 0 0 8px;
+}
+
+dl {
+  margin: 0;
+}
+
+dl div + div {
+  margin-top: 12px;
+}
+
+dt {
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+dd {
+  margin: 2px 0 0;
+}
+
+.profiles a:not(.btn) {
+  text-decoration: none;
+  border-bottom: 1px solid var(--line);
+}
+
+.profiles li + li {
+  margin-top: 10px;
+}
+
+.copy {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: 13px;
+  margin: 12px 0 0;
+}
+
+.case {
+  padding-top: 20px;
+  max-width: 820px;
+}
+
+.case h1 {
+  margin-left: 0;
+  max-width: 16ch;
+  text-align: left;
+}
+
+.case .lede {
+  margin: 0 0 20px;
+  text-align: left;
+}
+
+.case .case-meta {
+  margin: 0 0 22px;
+}
+
+.outcome {
+  display: inline-block;
+  margin: 0 0 28px;
+  padding: 8px 12px;
+  background: var(--wash);
+  font-weight: 500;
+}
+
+/* More space above a heading than below it: the outcome chip was
+   sitting flush against the first section title. */
+.case section {
+  margin: 38px 0 28px;
+}
+
+.case-idx {
+  letter-spacing: 0.16em;
+}
+
+/* ---------------------------------------------------------------
+   Shipped work: the cards ride an ellipse, scroll turns the ring.
+   --------------------------------------------------------------- */
+.orbit {
+  height: calc(100vh + var(--orbit-scroll, 240vh));
+  padding-bottom: 0;
+}
+
+.orbit-sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(20px, 4vh, 48px);
+  padding-top: calc(var(--nav-h) + 16px);
+}
+
+.orbit-head {
+  border-top: 0;
+  padding-top: 0;
+  margin-bottom: 0;
+}
+
+.orbit-stage {
+  position: relative;
+  flex: 0 0 auto;
+  height: min(470px, 54vh);
+}
+
+.orbit-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(840px, 94%);
+  aspect-ratio: 840 / 300;
+  translate: -50% -50%;
+  border-radius: 50%;
+  border: 1px dashed color-mix(in srgb, var(--accent) 28%, transparent);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.orbit-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(336px, 74vw);
+  display: grid;
+  gap: 7px;
+  padding: 22px 24px 20px;
+  text-align: left;
+  background: var(--orbit);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 18px 44px rgba(40, 24, 12, 0.1);
+  cursor: pointer;
+  transform-origin: 50% 50%;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* Where the ring sits at rest. JS takes over on the first frame; this is
+   what a visitor sees if the script never runs. */
+.orbit-card:nth-child(2) {
+  transform: translate(-50%, -50%) translate(0, 62px);
+}
+
+.orbit-card:nth-child(3) {
+  transform: translate(-50%, -50%) translate(-172px, -10px) scale(0.82);
+}
+
+.orbit-card:nth-child(4) {
+  transform: translate(-50%, -50%) translate(0, -72px) scale(0.72);
+}
+
+.orbit-card:nth-child(5) {
+  transform: translate(-50%, -50%) translate(172px, -10px) scale(0.82);
+}
+
+.orbit-card h3 {
+  font-family: var(--serif);
+  font-weight: 520;
+  font-size: 26px;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.orbit-card p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+.orbit-outcome {
+  font-family: var(--serif);
+  font-size: 20px;
+  letter-spacing: -0.01em;
+  color: var(--accent-ink);
+}
+
+.orbit-cta {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.orbit-card.is-front {
+  border-color: color-mix(in srgb, var(--accent) 38%, var(--line));
+  box-shadow: 0 26px 64px rgba(40, 24, 12, 0.16);
+}
+
+/* The card never moves on hover: JS owns its transform, and an element
+   that shifts under the pointer flickers at its own edge. */
+.orbit-card:hover {
+  border-color: color-mix(in srgb, var(--accent) 50%, var(--line));
+  box-shadow: 0 30px 70px rgba(40, 24, 12, 0.2);
+}
+
+.orbit-card.is-front .orbit-cta,
+.orbit-card:hover .orbit-cta {
+  opacity: 1;
+}
+
+.orbit-cta .arrow {
+  margin-left: 7px;
+  vertical-align: -2px;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.orbit-card:hover .orbit-cta .arrow {
+  transform: translateX(3px);
+}
+
+.orbit-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.orbit-card .idx {
+  color: var(--ink-soft);
+}
+
+.orbit-rail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  padding: 0;
+}
+
+.orbit-rail button {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 15px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.25s ease, background 0.25s ease, border-color 0.25s ease;
+}
+
+.orbit-rail button em {
+  display: none;
+  font-style: normal;
+  letter-spacing: 0.06em;
+}
+
+.orbit-rail button.on {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+.orbit-rail button.on em {
+  display: inline;
+}
+
+/* ---------------------------------------------------------------
+   An image in the flow that resolves out of blocks as it passes.
+   --------------------------------------------------------------- */
+.practice-grid {
+  display: grid;
+  grid-template-columns: 1.55fr 0.85fr;
+  gap: 36px;
+  align-items: start;
+}
+
+.practice-grid .principles {
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+
+/* The incumbent card was sized for a narrow 3-up column. In one wide
+   column the copy is short, so the tall min-height left dead space. */
+.practice-grid .principles li {
+  min-height: 0;
+  padding: 20px 22px 22px;
+}
+
+
+.pixel-reveal {
+  margin: 0;
+}
+
+.pixel-reveal-frame {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--paper-2);
+  box-shadow: var(--shadow);
+}
+
+.pixel-reveal figcaption {
+  margin-top: 12px;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+@media (max-width: 800px) {
+  .nav {
+    flex-wrap: wrap;
+    row-gap: 14px;
+  }
+
+  .nav-links {
+    order: 3;
+    width: 100%;
+    gap: 12px;
+    justify-content: space-between;
+  }
+
+  .nav-links a {
+    font-size: 12px;
+    letter-spacing: 0.1em;
+  }
+
+  /* The lockup is the widest thing in the bar, so it is the thing that
+     gives way: smaller name, tighter tracking on the surname. */
+  .wordmark {
+    gap: 10px;
+  }
+
+  .wordmark-text {
+    gap: 9px;
+  }
+
+  .wordmark-given {
+    font-size: 20px;
+  }
+
+  .wordmark-family {
+    font-size: 9.5px;
+    letter-spacing: 0.18em;
+    text-indent: 0.18em;
+  }
+
+  .mark {
+    width: 30px;
+    height: 30px;
+    font-size: 15px;
+    border-radius: 9px;
+  }
+
+  .section-head,
+  .principles,
+  .facts,
+  .footer,
+  .project-row {
+    grid-template-columns: 1fr;
+  }
+
+  .tech-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .project-row {
+    gap: 8px;
+  }
+
+  .role-toggle {
+    flex-direction: column;
+  }
+
+  .role-meta {
+    text-align: left;
+  }
+
+  h1 {
+    max-width: none;
+  }
+
+  .hero:not(.is-static) {
+    height: 270vh;
+  }
+
+  .hero-stage,
+  .hero-copy.copy-b {
+    padding: calc(var(--nav-h) + 10px) 20px 76px;
+  }
+
+  .hero-stage {
+    gap: 14px;
+  }
+
+  .hero-portrait {
+    width: min(188px, 46vw, 21vh);
+  }
+
+  .hero-copy h1 {
+    font-size: clamp(24px, min(7.3vw, 4.6vh), 34px);
+    margin-bottom: clamp(10px, 1.8vh, 14px);
+  }
+
+  .hero-copy .lede {
+    font-size: clamp(13.5px, 1.9vh, 15px);
+    line-height: 1.5;
+    margin-bottom: clamp(14px, 2.4vh, 20px);
+  }
+
+  .hero-meta {
+    margin-top: 16px;
+    font-size: 12px;
+  }
+
+  .copy-b-numbers {
+    font-size: 15px;
+  }
+
+  .practice-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pixel-reveal-frame {
+    aspect-ratio: 3 / 2;
+  }
+
+  /* The ring is the same as on a laptop. On a phone the column is short,
+     so the stage gives the card and the pills room and does not clip them. */
+  .orbit-sticky {
+    justify-content: center;
+    padding-top: calc(var(--nav-h) + 48px);
+    padding-bottom: 24px;
+    gap: 18px;
+  }
+
+  .orbit-head {
+    grid-template-columns: 1fr 1.1fr;
+    gap: 16px;
+    align-items: end;
+    flex: none;
+  }
+
+  .orbit-head p {
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  .orbit-stage {
+    flex: none;
+    height: 280px;
+    overflow: visible;
+  }
+
+  .orbit-card {
+    width: min(230px, 72%);
+    padding: 14px 16px 12px;
+    gap: 5px;
+  }
+
+  .orbit-card h3 {
+    font-size: 21px;
+  }
+
+  .orbit-card p {
+    font-size: 13px;
+    line-height: 1.35;
+  }
+
+  .orbit-outcome {
+    font-size: 15px;
+  }
+
+  .orbit-cta {
+    white-space: nowrap;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+  }
+
+  .orbit-rail {
+    flex: none;
+    row-gap: 10px;
+    margin-top: 4px;
+  }
+
+  .orbit-card:nth-child(3) {
+    transform: translate(-50%, -50%) translate(-78px, -6px) scale(0.82);
+  }
+
+  .orbit-card:nth-child(4) {
+    transform: translate(-50%, -50%) translate(0, -48px) scale(0.72);
+  }
+
+  .orbit-card:nth-child(5) {
+    transform: translate(-50%, -50%) translate(78px, -6px) scale(0.82);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  /* No charge, no strike, no bolt: the component never wires the scroll
+     up under reduced motion, and the plate holds still. */
+  .glyph,
+  .wordmark-rule,
+  .mark,
+  .mark::after,
+  .mark::before,
+  .bolt {
+    animation: none;
+    transition-duration: 1ms;
+  }
+
+  .bolt {
+    display: none;
+  }
+
+  .mark {
+    transform: none;
+  }
+
+  .hero.is-static .hero-stage {
+    position: static;
+    height: auto;
+    overflow: visible;
+    padding: 24px 28px 64px;
+  }
+
+  .hero.is-static .hero-copy.copy-b {
+    position: static;
+    inset: auto;
+    opacity: 1;
+    padding: 36px 0 0;
+  }
+
+  .hero-hint i {
+    animation: none;
+  }
+
+  .orbit-card,
+  .orbit-rail button,
+  .orbit-cta,
+  .resume-beam,
+  .resume-tick path,
+  .theme-toggle line,
+  .theme-toggle circle,
+  .cred,
+  .cred::before,
+  .cred::after,
+  .cred-sweep,
+  .cred-code-act,
+  .cred-verify .arrow {
+    transition: none;
+    animation: none;
+  }
+
+  .cred {
+    transform: none;
+  }
+
+  .cred-sweep {
+    display: none;
+  }
+
+  .tech-chip,
+  .tech-chip::after,
+  .tech-grid li {
+    transition: none;
+  }
+
+  .tech-grid li:hover .tech-chip,
+  .tech-grid li:focus-within .tech-chip {
+    --lift: 0px;
+    --grow: 1;
+  }
+}
+
+.nav-end {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.theme-toggle {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.theme-toggle svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+  overflow: visible;
+}
+
+@property --beam {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.resume-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  gap: 8px;
+  transform-origin: center;
+}
+
+.resume-check,
+.resume-btn > :not(.resume-beam) {
+  position: relative;
+  z-index: 1;
+}
+
+.resume-check {
+  width: 18px;
+  height: 18px;
+  display: grid;
+  flex: none;
+}
+
+.resume-tick {
+  width: 18px;
+  height: 18px;
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.resume-tick path {
+  stroke-dasharray: 16;
+  stroke-dashoffset: 16;
+  animation: tick-draw 420ms cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+
+@keyframes tick-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.resume-beam {
+  position: absolute;
+  inset: -1px;
+  padding: 1px;
+  background: conic-gradient(from var(--beam), transparent 0 76%, var(--wash) 88%, transparent 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: beam-spin 3.6s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes beam-spin {
+  to {
+    --beam: 360deg;
+  }
+}
+
+
+.progress-ring {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 12;
+  width: 36px;
+  height: 36px;
+  pointer-events: none;
+}
+
+.progress-ring svg {
+  display: block;
+  width: 36px;
+  height: 36px;
+  transform: rotate(-90deg);
+}
+
+.ring-track,
+.ring-value {
+  fill: none;
+  stroke-width: 2;
+}
+
+.ring-track {
+  stroke: var(--line);
+}
+
+.ring-value {
+  stroke: var(--accent);
+  stroke-linecap: round;
+}
+
+.progress-ring.is-done .ring-value {
+  filter: drop-shadow(0 0 4px var(--accent));
+}
+
+/* ---------------------------------------------------------------
+   Credentials. Same paper, ink, and accent as the rest of the page.
+   --------------------------------------------------------------- */
+.cred-list {
+  grid-column: 2;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.cred-list > li {
+  display: flex;
+  margin: 0;
+}
+
+.cred {
+  --px: 50%;
+  --py: 0%;
+  --lean-x: 0deg;
+  --lean-y: 0deg;
+  position: relative;
+  flex: 1;
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  grid-template-areas:
+    "mark name"
+    "mark issuer"
+    "strip strip";
+  align-content: start;
+  gap: 2px 16px;
+  padding: 22px 22px 20px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  isolation: isolate;
+  overflow: hidden;
+  transform: perspective(900px) rotateX(var(--lean-x)) rotateY(var(--lean-y));
+  box-shadow: 0 16px 34px -26px rgba(24, 12, 4, 0.72);
+  transition:
+    transform 540ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 540ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* The diffraction grating, pooled under the pointer. */
+.cred::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: repeating-linear-gradient(
+    104deg,
+    transparent 0 2px,
+    color-mix(in srgb, var(--accent) 18%, transparent) 2px 3px,
+    transparent 3px 7px
+  );
+  -webkit-mask-image: radial-gradient(180px 180px at var(--px) var(--py), #000, transparent 70%);
+  mask-image: radial-gradient(180px 180px at var(--px) var(--py), #000, transparent 70%);
+  opacity: 0;
+  transition: opacity 420ms ease;
+}
+
+/* ...and the spectral bloom it throws. */
+.cred::after {
+  content: "";
+  position: absolute;
+  inset: -45%;
+  z-index: -1;
+  background: radial-gradient(
+    closest-side at var(--px) var(--py),
+    color-mix(in srgb, var(--wash) 90%, transparent),
+    transparent 72%
+  );
+  filter: blur(34px);
+  opacity: 0;
+  transition: opacity 480ms ease;
+}
+
+.cred:hover,
+.cred:focus-within {
+  box-shadow: 0 26px 52px -28px rgba(24, 12, 4, 0.82);
+}
+
+.cred:hover::before,
+.cred:focus-within::before {
+  opacity: 0.52;
+}
+
+.cred:hover::after,
+.cred:focus-within::after {
+  opacity: 0.34;
+}
+
+/* The plate is struck once, as it arrives. */
+.cred-sweep {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    104deg,
+    transparent 36%,
+    color-mix(in srgb, var(--wash) 70%, transparent) 50%,
+    transparent 64%
+  );
+}
+
+.cred.is-live .cred-sweep {
+  animation: cred-strike 1150ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes cred-strike {
+  from {
+    opacity: 0;
+    transform: translate3d(-105%, 0, 0);
+  }
+  28% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(105%, 0, 0);
+  }
+}
+
+.cred :focus-visible {
+  outline-color: var(--accent);
+}
+
+.cred-mark {
+  grid-area: mark;
+  width: 38px;
+  height: 38px;
+  margin-top: 2px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--wash);
+  color: var(--accent-ink);
+}
+
+.cred-mark svg {
+  width: 21px;
+  height: 21px;
+  display: block;
+}
+
+.cred-name {
+  grid-area: name;
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 520;
+  font-size: 19px;
+  line-height: 1.24;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  color: var(--ink);
+}
+
+.cred .cred-issuer {
+  grid-area: issuer;
+  margin: 5px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.cred-strip {
+  grid-area: strip;
+  margin-top: 20px;
+  padding-top: 13px;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+
+.cred-code {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "label act"
+    "value value";
+  align-items: center;
+  gap: 4px 12px;
+  padding: 5px 5px 5px 0;
+  margin: -5px 0 0 -2px;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.cred-code-label {
+  grid-area: label;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.cred-code-value {
+  grid-area: value;
+  font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.35;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+
+.cred-code-act {
+  grid-area: act;
+  justify-self: end;
+  white-space: nowrap;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  transition:
+    background 240ms ease,
+    border-color 240ms ease,
+    color 240ms ease;
+}
+
+.cred-code:hover .cred-code-act,
+.cred-code:focus-visible .cred-code-act {
+  background: var(--wash);
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+.cred-code.is-copied .cred-code-act {
+  background: var(--btn-bg);
+  border-color: var(--btn-bg);
+  color: var(--btn-ink);
+}
+
+.cred-verify {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  color: var(--accent-ink);
+  text-decoration-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  text-underline-offset: 0.22em;
+  white-space: nowrap;
+}
+
+.cred-verify .arrow {
+  transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cred-verify:hover .arrow,
+.cred-verify:focus-visible .arrow {
+  transform: translateX(3px);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Two plates need ~440px each before the number and its actions stop
+   sharing a line. Below that they stack, and the headings move above. */
+@media (max-width: 980px) {
+  .cred-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .fact-education,
+  .fact-creds {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .cred-list {
+    grid-column: auto;
+  }
+
+  .cred {
+    padding: 20px 18px 18px;
+  }
+
+  .cred-strip {
+    gap: 12px;
+  }
+
+  .cred-code {
+    width: 100%;
+  }
+}
+
+.hold-peek {
+  touch-action: none;
+  perspective: 900px;
+}
+
+.hold-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: color-mix(in srgb, var(--paper) 28%, transparent);
+  backdrop-filter: blur(16px);
+}
+
+.hold-target {
+  position: relative;
+  z-index: 1;
+  transition: transform 0.35s ease;
+}
+
+.hold-peek.is-open .hold-target {
+  z-index: 31;
+  transform: scale(1.045);
+}
+
+.hold-hint {
+  margin: 8px 0 0;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.pixel-reveal-frame {
+  transform-style: preserve-3d;
+  transition: transform 0.12s linear;
+}
+
+.role-body {
+  overflow: hidden;
+}
+
+.stack-section,
+.grain-section,
+.footer,
+.case {
+  position: relative;
+}
+
+.stack-host,
+.stack-field,
+.contact-wash-host,
+.contact-wash,
+.grain-host,
+.grain-field {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.stack-section > :not(.stack-host),
+.grain-section > :not(.grain-host),
+.footer > :not(.contact-wash-host) {
+  position: relative;
+  z-index: 2;
+}
+
