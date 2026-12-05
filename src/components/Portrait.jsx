@@ -37,6 +37,7 @@ export default function Portrait() {
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
     >
+      <div className="portrait-halo" aria-hidden="true" />
       <div className="portrait-frame">
         {portraits.map((photo, photoIndex) => (
           <img
