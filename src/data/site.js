@@ -1,3 +1,5 @@
+import resume from "../assets/documents/Satya_M_AI_Engineer_Resume.pdf";
+
 export const profile = {
   name: "Satya M",
   role: "AI / GenAI engineer",
@@ -7,7 +9,7 @@ export const profile = {
   phoneHref: "tel:+919360637108",
   github: "https://github.com/satyarr095",
   linkedin: "https://www.linkedin.com/in/satyamothukuri190701195",
-  resume: "/Satya_M_AI_Engineer_Resume.pdf",
+  resume,
   years: "4 years",
   since: "Since June 2023",
 };
